@@ -1,23 +1,18 @@
 import logo from './logo.svg';
 import './App.css';
+import UserInfo from './UserInfo';
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <h1>React Working 🚀</h1>
+
+      <UserInfo 
+        name="Uthej" 
+        role="Senior Java Developer" 
+        exp={11} 
+        technology="Java + React"
+      />
     </div>
   );
 }
