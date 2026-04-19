@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./App.css";
+import ReactMarkdown from "react-markdown";
 
 function App() {
   const [query, setQuery] = useState("");
@@ -7,19 +8,23 @@ function App() {
   const [loading, setLoading] = useState(false);
   const chatEndRef = useRef(null);
 
-    useEffect(() => {
-        chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-      }, [messages, loading]);
+  // 🔹 Auto scroll
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
 
+  // 🔹 Send query
   const sendQuery = async () => {
     if (!query.trim()) return;
 
-    const updatedMessages = [
-      ...messages,
-      { type: "user", text: query },
-    ];
+    const userQuery = query.trim();
 
-    setMessages(updatedMessages);
+    // ✅ Add user message
+    setMessages((prev) => [
+      ...prev,
+      { type: "user", text: userQuery },
+    ]);
+
     setLoading(true);
 
     try {
@@ -28,72 +33,75 @@ function App() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query: userQuery }),
       });
 
       const data = await res.json();
 
-      setMessages([
-        ...updatedMessages,
-        { type: "ai", cars: data.cars },
+      console.log("API RESPONSE:", data);
+
+      // ✅ Add AI response
+      setMessages((prev) => [
+        ...prev,
+        { type: "ai", text: data.response },
       ]);
+
     } catch (error) {
       console.error("Error:", error);
+
+      setMessages((prev) => [
+        ...prev,
+        { type: "ai", text: "❌ Error fetching response from server" },
+      ]);
     }
 
     setLoading(false);
     setQuery("");
   };
+
   return (
     <div className="container">
       <h1>🚗 Car AI Assistant</h1>
 
       <div className="chat-box">
 
+        {/* 🔹 Messages */}
         {messages.map((msg, i) => (
           <div
             key={i}
             className={msg.type === "user" ? "user-msg" : "ai-msg"}
           >
+            <strong>{msg.type === "user" ? "You" : "AI"}:</strong>
 
-            {msg.type === "user" ? (
-              <p><strong>You:</strong> {msg.text}</p>
-            ) : (
-              <div>
-                <strong>AI:</strong>
-                <div className="car-container">
-                  {msg.cars && msg.cars.map((car, index) => (
-                    <div key={index} className="car-card">
-                      <h3>{car.name}</h3>
-                      <p><b>Brand:</b> {car.brand}</p>
-                      <p><b>Price:</b> ${car.price}</p>
-                      <p><b>Mileage:</b> {car.mileage} MPG</p>
-                      <p><b>Type:</b> {car.type}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
+            <div className="message-content">
+              {msg.type === "ai" ? (
+                <ReactMarkdown>{msg.text}</ReactMarkdown>
+              ) : (
+                <p>{msg.text}</p>
+              )}
+            </div>
           </div>
         ))}
 
-        {/* ✅ Loading indicator should be OUTSIDE map */}
+        {/* 🔹 Loading */}
         {loading && <p>🤖 AI is thinking...</p>}
-        <div ref={chatEndRef}></div>
 
+        <div ref={chatEndRef}></div>
       </div>
+
+      {/* 🔹 Input */}
       <div className="input-box">
-      <input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Ask about cars..."
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            sendQuery();
-          }
-        }}
-      />
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Ask about cars..."
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              sendQuery();
+            }
+          }}
+        />
+
         <button onClick={sendQuery}>Send</button>
       </div>
     </div>
